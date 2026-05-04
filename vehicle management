@@ -1,0 +1,139 @@
+#include <iostream>
+using namespace std;
+
+class Vehicle {
+protected:
+    string brand;
+    int speed;
+
+public:
+    virtual void input() {
+        cout << "Enter Brand: ";
+        cin >> brand;
+
+        cout << "Enter Speed: ";
+        cin >> speed;
+
+        if(speed < 0)
+            throw "Speed cannot be negative!";
+    }
+
+    virtual void display() {
+        cout << "\nBrand: " << brand;
+        cout << "\nSpeed: " << speed;
+    }
+    virtual string getType() = 0;
+    virtual ~Vehicle() {} //we have used destructor here
+};
+
+class Car : public Vehicle {
+    int seats;
+
+public:
+    void input() {
+        Vehicle::input();
+        cout << "Enter seats: ";
+        cin >> seats;
+
+        if(seats <= 0)
+            throw "Invalid seats!";
+    }
+
+    void display() {
+        Vehicle::display();
+        cout << "\nSeats: " << seats << endl;
+    }
+     string getType() { return "Car"; }
+};
+
+
+class Bike : public Vehicle {
+    string type;
+
+public:
+    void input() {
+        Vehicle::input();
+        cout << "Enter type (Sports/Normal): ";
+        cin >> type;
+    }
+
+    void display() {
+        Vehicle::display();
+        cout << "\nType: " << type << endl;
+    }
+    string getType() { return "Bike"; }
+};
+
+int main() {
+    Vehicle* v[10]; //the array pointer
+    int count = 0; // given data type
+    int carCount = 0;   // to track cars separately
+    int bikeCount = 0;  // to track bikes separately
+    int choice;
+
+    do {
+        cout << "\n=== Vehicle System ===\n";
+        cout << "1. Add Car\n2. Add Bike\n3. Display All\n4. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        try { // we have used exception handling here
+            switch(choice) {
+                case 1:
+                    if(count < 10) {
+                        v[count] = new Car(); // new for data memory allocation
+                        v[count]->input(); // take input from the car
+                        count++; // increment
+                        carCount++;
+                        cout<<"Car added successfully!\n";
+                    } else {
+                        cout << "Storage full!\n";
+                    }
+                    break;
+
+                case 2:
+                    if(count < 10) {
+                        v[count] = new Bike(); //same concept as used earlier 
+                        v[count]->input();
+                        count++;
+                        bikeCount++;
+                        cout<<"Bike added successfully!\n";
+                    } else {
+                        cout << "Storage full!\n";
+                    }
+                    break;
+
+                case 3:
+                    if(count == 0) {
+                        cout << "No vehicles added yet!\n";
+                        break;
+                    }
+                    cout << "\n===== Vehicle List =====\n";
+                    for(int i = 0; i < count; i++) {
+                        cout << "\nVehicle " << i+1 << " [" << v[i]->getType() << "]:";
+                        v[i]->display();
+                    }
+
+                    // ---- Summary Section ----
+                    cout << "\n===== Summary =====";
+                    cout << "\nTotal Cars  : " << carCount<<"\n";
+                    cout << "\nTotal Bikes : " << bikeCount<< "\n";
+                    cout << "\nTotal Vehicles: " << count << "\n";
+                    break;
+
+                case 4:
+                    cout << "Exiting...\n";
+                    break;
+
+                default:
+                    cout << "Invalid choice!\n";
+            }
+        }
+        catch(const char* msg) { //because we have used string in this, so heres the parameter is const char* msg
+            cout << "Error: " << msg << endl;
+        }
+
+    } while(choice != 4); //to end the loop we have used while
+
+    return 0;
+}
